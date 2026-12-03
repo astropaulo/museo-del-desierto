@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Compass, Flame, ShieldCheck, Users } from "lucide-react";
 import { SectionTitle } from "@/components/SectionTitle";
-import { publicAsset } from "@/lib/public-asset";
+import { museumCover } from "@/data/museum-photos";
 
 export const metadata = {
   title: "Comunidad"
@@ -25,7 +25,7 @@ export default function CommunityPage() {
           text="ATOQ es una comunidad para caminar, descubrir y compartir el norte de Chile con respeto."
         />
         <div className="relative mb-10 aspect-[16/7] overflow-hidden rounded-lg border border-white/10">
-          <Image src={publicAsset("/photos/costa-grupo.jpeg")} alt="Comunidad ATOQ" fill className="object-cover" />
+          <Image src={museumCover("costa-grupo.jpeg", "community.svg")} alt="Comunidad ATOQ" fill className="object-cover" />
         </div>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {blocks.map((block) => {

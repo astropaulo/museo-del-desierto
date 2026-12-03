@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { publicAsset } from "@/lib/public-asset";
+import { museumCover } from "@/data/museum-photos";
 
 export const metadata = {
   title: "El Humano en el Desierto"
@@ -16,7 +16,7 @@ export default function HumanPage() {
   return (
     <main>
       <section className="relative min-h-[92vh] overflow-hidden px-4 pb-20 pt-32 sm:px-6 lg:px-8">
-        <Image src={publicAsset("/photos/silueta-roca.jpeg")} alt="" fill priority className="object-cover" />
+        <Image src={museumCover("mirador-persona.jpeg", "human.svg")} alt="" fill priority className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-night via-night/60 to-night/25" />
         <div className="relative mx-auto flex min-h-[72vh] max-w-5xl flex-col justify-end">
           <p className="text-xs uppercase tracking-[0.34em] text-ember">Ensayo visual</p>

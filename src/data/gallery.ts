@@ -5,12 +5,12 @@ export type CategoryId = "desert" | "fauna" | "flora" | "human" | "community";
 export type Photo = {
   id: string;
   title: string;
-  category: CategoryId;
-  location: string;
-  date: string;
+  category?: CategoryId;
+  location?: string;
+  date?: string;
   photographer: string;
   caption?: string;
-  description: string;
+  description?: string;
   story?: string;
   feeling?: string;
   altitude?: string;
@@ -94,7 +94,7 @@ function makePhotos(category: CategoryId, seeds: PhotoSeed[]) {
       category: seed.category ?? category,
       location: seed.location ?? "Norte de Chile",
       date: "2026",
-      photographer: seed.photographer ?? "ATOQ",
+      photographer: seed.photographer ?? photoFilenameDetails(seed.file).photographer ?? "ATOQ",
       caption: seed.caption,
       description: meta.description,
       feeling: meta.feeling,
@@ -159,6 +159,12 @@ const lifePhotos = makePhotos("fauna", [
 ]);
 
 export const gallery: Photo[] = [...desertPhotos, ...humanPhotos, ...communityPhotos, ...lifePhotos];
+
+export function photoFilenameDetails(file: string) {
+  const stem = file.slice(0, file.lastIndexOf("."));
+  const [title, ...credit] = stem.split(" - ");
+  return { title, photographer: credit.join(" - ").trim() || undefined };
+}
 
 export const categories: Category[] = [
   {
@@ -229,18 +235,13 @@ export const chapters: Chapter[] = [
   }
 ];
 
-export const locations = Array.from(new Set(gallery.map((photo) => photo.location))).sort();
-
-export const editorialOrder = gallery.map((photo) => photo.id);
-
-export const curatorialPhotos = gallery;
-
 export function getCategory(category: CategoryId) {
   return categories.find((item) => item.id === category);
 }
 
 export function getPhotoChapter(photo: Photo) {
-  return chapters.find((chapter) => chapter.categories.includes(photo.category)) ?? chapters[0];
+  const category = photo.category;
+  return (category && chapters.find((chapter) => chapter.categories.includes(category))) || chapters[0];
 }
 
 export function getPhotoStory(photo: Photo) {
@@ -259,11 +260,11 @@ export function getPhotoStory(photo: Photo) {
       "La salida se transforma en experiencia compartida cuando el paisaje también se vuelve memoria común."
   };
 
-  return categoryStories[photo.category];
+  return photo.category ? categoryStories[photo.category] : photo.description ?? "";
 }
 
 export function getPhotoTags(photo: Photo) {
   if (photo.tags?.length) return photo.tags;
 
-  return categoryMeta[photo.category].tags;
+  return photo.category ? categoryMeta[photo.category].tags : [];
 }

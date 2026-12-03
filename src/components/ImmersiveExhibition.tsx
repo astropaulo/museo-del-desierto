@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
-import { curatorialPhotos, gallery, type Photo } from "@/data/gallery";
+import type { Photo } from "@/data/gallery";
 import { PhotoModal } from "@/components/PhotoModal";
 import { publicAsset } from "@/lib/public-asset";
 import { cn } from "@/lib/utils";
@@ -13,10 +13,7 @@ import styles from "./ImmersiveExhibition.module.css";
 
 type Phase = "intro" | "transition" | "exhibition";
 
-const exhibitionPhotos = curatorialPhotos.length ? curatorialPhotos : gallery.filter((photo) => photo.featured);
-const transitionPhotos = exhibitionPhotos.slice(0, 5);
-
-export function ImmersiveExhibition() {
+export function ImmersiveExhibition({ photos: exhibitionPhotos, cover }: { photos: Photo[]; cover: string }) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [modalPhoto, setModalPhoto] = useState<Photo | null>(null);
   const reduceMotion = useReducedMotion();
@@ -44,6 +41,7 @@ export function ImmersiveExhibition() {
             transition={{ duration: reduceMotion ? 0 : 0.3 }}
           >
             <IntroScreen
+              cover={cover}
               onEnter={() => setPhase(reduceMotion ? "exhibition" : "transition")}
               restoreFocus={returnFocus.current}
             />
@@ -57,7 +55,7 @@ export function ImmersiveExhibition() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
           >
-            <TransitionScreen photos={transitionPhotos} />
+            <TransitionScreen photos={exhibitionPhotos.slice(0, 5)} />
           </motion.section>
         )}
         {phase === "exhibition" && (
@@ -93,7 +91,7 @@ export function ImmersiveExhibition() {
   );
 }
 
-function IntroScreen({ onEnter, restoreFocus }: { onEnter: () => void; restoreFocus: boolean }) {
+function IntroScreen({ cover, onEnter, restoreFocus }: { cover: string; onEnter: () => void; restoreFocus: boolean }) {
   const enterButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -105,7 +103,7 @@ function IntroScreen({ onEnter, restoreFocus }: { onEnter: () => void; restoreFo
   return (
     <div className={styles.cover}>
       <Image
-        src={publicAsset("/photos/IMG-20250712-WA0150.jpg")}
+        src={cover}
         alt=""
         fill
         priority

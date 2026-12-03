@@ -25,11 +25,13 @@ export function PhotoCard({ photo, onClick }: PhotoCardProps) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-night/85 via-transparent to-transparent" />
         <div className="absolute bottom-0 p-5">
-          <p className="mb-2 text-xs uppercase tracking-[0.25em] text-sand">
-            {categoryLabel(photo.category)}
-          </p>
+          {photo.category && (
+            <p className="mb-2 text-xs uppercase tracking-[0.25em] text-sand">
+              {categoryLabel(photo.category)}
+            </p>
+          )}
           <h3 className="font-display text-2xl text-salt">{photo.title}</h3>
-          <p className="mt-2 text-sm text-salt/65">{photo.location}</p>
+          {photo.location && <p className="mt-2 text-sm text-salt/65">{photo.location}</p>}
         </div>
       </div>
     </button>

@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { categories, gallery, locations, type CategoryId, type Photo } from "@/data/gallery";
+import { categories, type CategoryId, type Photo } from "@/data/gallery";
 import { PhotoCard } from "@/components/PhotoCard";
 import { PhotoModal } from "@/components/PhotoModal";
 import { cn } from "@/lib/utils";
 
 const allCategories = [{ id: "all", title: "Tout" }, ...categories] as const;
 
-export function GalleryClient() {
+export function GalleryClient({ gallery }: { gallery: Photo[] }) {
   const params = useSearchParams();
   const initialCategory = params.get("categoria") as CategoryId | null;
   const initialLocation = params.get("lugar");
@@ -17,13 +17,18 @@ export function GalleryClient() {
   const [location, setLocation] = useState(initialLocation ?? "all");
   const [selected, setSelected] = useState<Photo | null>(null);
 
+  const locations = useMemo(() => {
+    const entries = gallery.flatMap((photo) => photo.location ? [photo.location] : []);
+    return [...new Set(entries)].sort();
+  }, [gallery]);
+
   const photos = useMemo(() => {
     return gallery.filter((photo) => {
       const categoryMatch = category === "all" || photo.category === category;
       const locationMatch = location === "all" || photo.location === location;
       return categoryMatch && locationMatch;
     });
-  }, [category, location]);
+  }, [category, gallery, location]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1100" role="img" aria-label="Desierto de Atacama al atardecer">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#05070d"/>
+      <stop offset=".45" stop-color="#162032"/>
+      <stop offset="1" stop-color="#7b4b2d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".68" cy=".42" r=".36">
+      <stop offset="0" stop-color="#e6a05a" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#e6a05a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1800" height="1100" fill="url(#sky)"/>
+  <rect width="1800" height="1100" fill="url(#glow)"/>
+  <g fill="#f4eadb" opacity=".75">
+    <circle cx="196" cy="126" r="2"/><circle cx="356" cy="210" r="1.6"/><circle cx="651" cy="117" r="2.3"/><circle cx="1062" cy="174" r="1.5"/><circle cx="1370" cy="110" r="2.1"/><circle cx="1594" cy="248" r="1.7"/><circle cx="814" cy="251" r="1.2"/>
+  </g>
+  <path d="M0 735 C190 678 320 721 497 658 C642 606 762 676 920 608 C1052 552 1211 601 1358 549 C1529 488 1661 540 1800 491 L1800 1100 L0 1100 Z" fill="#211713"/>
+  <path d="M0 834 C228 777 419 812 645 752 C887 689 1057 748 1277 681 C1506 611 1653 653 1800 598 L1800 1100 L0 1100 Z" fill="#5b3926"/>
+  <path d="M0 950 C275 901 571 936 846 868 C1110 802 1412 825 1800 757 L1800 1100 L0 1100 Z" fill="#a0663d"/>
+  <path d="M0 1018 C270 974 557 991 905 945 C1215 904 1498 907 1800 855 L1800 1100 L0 1100 Z" fill="#c1844e"/>
+</svg>

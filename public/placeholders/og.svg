@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#07090d"/>
+  <path d="M0 430 C230 350 418 408 625 330 C833 252 980 302 1200 210 L1200 630 L0 630 Z" fill="#5f3d28"/>
+  <path d="M0 520 C300 460 548 500 835 420 C1035 365 1125 378 1200 350 L1200 630 L0 630 Z" fill="#b9824a"/>
+  <text x="70" y="210" fill="#f4eadb" font-family="Georgia, serif" font-size="86">Museo del Desierto</text>
+  <text x="76" y="276" fill="#d8b178" font-family="Arial, sans-serif" font-size="27" letter-spacing="8">UNA EXPOSICION DIGITAL DE ATOQ</text>
+</svg>

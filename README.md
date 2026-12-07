@@ -24,7 +24,7 @@ npm run build
 
 ## Dónde poner las fotos
 
-Guarda las fotografías del museo directamente en `public/photos/`. Cada compilación incluye y mezcla las imágenes de esa carpeta. Los archivos cuyo nombre comienza por `file` se reservan para los logotipos.
+Guarda las fotografías del museo directamente en `public/photos/`. Los nombres con `no_` quedan fuera de la exposición y los archivos que comienzan por `file` se reservan para los logotipos. Para cambiar el orden, reordena los nombres en `src/data/photo-order.json`. Las fotos nuevas que aún no figuran en la lista aparecen al final.
 
 ## Cómo agregar una foto o editar su leyenda
 
@@ -40,7 +40,7 @@ Para indicar una categoría, una leyenda o un título, busca el nombre del archi
 }
 ```
 
-La ficha muestra `photographer` y `caption` al abrir la foto. Si falta `photographer`, el sitio usa el crédito al final del nombre, como en `DSCN3046 - Beliss Jarón.jpeg`, o `ATOQ` si no hay un nombre. Al retirar un archivo de `public/photos/`, su foto sale de la exposición en la siguiente compilación.
+La ficha muestra `photographer` y `caption` al abrir la foto. Si falta `photographer`, el sitio usa el crédito al final del nombre, como `Beliss` para `DSCN3046 - Beliss Jarón.jpeg`, o `ATOQ` si no hay un nombre. Al retirar un archivo de `public/photos/`, su foto sale de la exposición en la siguiente compilación.
 
 Usa `desertPhotos`, `humanPhotos` o `communityPhotos` según la categoría. En `lifePhotos`, indica `category: "fauna"` o `category: "flora"`.
 

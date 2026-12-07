@@ -1,4 +1,4 @@
-import { SectionTitle } from "@/components/SectionTitle";
+import Link from "next/link";
 
 export const metadata = {
   title: "Acerca"
@@ -6,31 +6,35 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="px-4 pb-24 pt-32 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
-        <SectionTitle eyebrow="Acerca" title="Museo del Desierto" />
-        <div className="space-y-10 text-xl leading-9 text-salt/75">
+    <main className="about-page grid min-h-[100dvh] content-center px-5 py-5 sm:px-8">
+      <article className="mx-auto grid w-full max-w-3xl gap-[clamp(0.875rem,3dvh,2rem)]">
+        <header>
+          <p className="mb-2 text-sm uppercase tracking-[0.24em] text-sand">Acerca</p>
+          <h1 className="font-display text-[clamp(2.25rem,7vw,5rem)] leading-none tracking-tight text-salt">
+            Museo del Desierto
+          </h1>
+        </header>
+        <div className="max-w-[65ch] space-y-3 text-base leading-relaxed text-salt/80 sm:text-lg">
           <p>
-            Museo del Desierto nace como una exposición digital colectiva. Una forma de reunir las fotografías, historias y miradas de quienes recorren el norte de Chile con ATOQ.
-          </p>
-          <p className="font-display text-4xl leading-tight text-salt">
-            Esta exposición no busca mostrar solo lugares. Busca mostrar la relación entre el paisaje y quienes se detienen a contemplarlo.
-          </p>
-          <p>
-            El norte de Chile suele ser descrito como un territorio árido, vacío o sin interés.
-            En ATOQ Expediciones no compartimos esa mirada.
+            Museo del Desierto reúne fotografías, historias y miradas de quienes recorren el norte de Chile con ATOQ Expediciones.
           </p>
           <p>
-            A través de esta exposición queremos transmitir el amor que sentimos por el desierto:
-            por su inmensidad, sus formas, sus colores, su vida discreta y las experiencias que nacen
-            al recorrerlo.
-          </p>
-          <p>
-            Estas fotografías no buscan mostrar solamente lugares hermosos. Buscan compartir una
-            manera de mirar.
+            Esta exposición nace del amor por la inmensidad del desierto, sus formas, sus colores y la vida discreta que lo habita.
+            Cada fotografía invita a detenerse y contemplar la relación entre el paisaje y quienes lo recorren.
           </p>
         </div>
-      </div>
+        <p className="border-l border-sand/50 pl-4 font-display text-2xl leading-tight text-salt sm:text-3xl">
+          Queremos compartir una manera de mirar.
+        </p>
+        <nav aria-label="Museo del Desierto" className="flex flex-wrap gap-x-5 text-sm text-sand">
+          <Link href="/" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-salt">
+            Volver al inicio
+          </Link>
+          <a href="https://www.instagram.com/atoq_expediciones/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-salt">
+            Instagram de ATOQ
+          </a>
+        </nav>
+      </article>
     </main>
   );
 }

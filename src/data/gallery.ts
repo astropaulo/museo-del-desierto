@@ -50,6 +50,28 @@ type PhotoSeed = {
   aspectRatio?: number;
 };
 
+const photographerAliases = new Map([
+  ["fabian", "Fabian"],
+  ["ruben", "Ruben"],
+  ["ruben daniel", "Ruben"],
+  ["beliss", "Beliss"],
+  ["beliss jaron", "Beliss"],
+  ["maria jose", "Cote"],
+  ["maria jose benbow san martin", "Cote"],
+  ["coraima", "Coraima"],
+  ["coraima lagos", "Coraima"],
+  ["luischep", "Luis"]
+]);
+
+function displayPhotographer(credit: string) {
+  const key = credit.trim()
+    .replace(/\s*\(\d+\)$/, "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+  return photographerAliases.get(key) ?? credit;
+}
+
 const categoryMeta: Record<CategoryId, { title: string; description: string; feeling: string; tags: string[] }> = {
   desert: {
     title: "Territorio",
@@ -94,7 +116,7 @@ function makePhotos(category: CategoryId, seeds: PhotoSeed[]) {
       category: seed.category ?? category,
       location: seed.location ?? "Norte de Chile",
       date: "2026",
-      photographer: seed.photographer ?? photoFilenameDetails(seed.file).photographer ?? "ATOQ",
+      photographer: seed.photographer ? displayPhotographer(seed.photographer) : photoFilenameDetails(seed.file).photographer ?? "ATOQ",
       caption: seed.caption,
       description: meta.description,
       feeling: meta.feeling,
@@ -163,7 +185,8 @@ export const gallery: Photo[] = [...desertPhotos, ...humanPhotos, ...communityPh
 export function photoFilenameDetails(file: string) {
   const stem = file.slice(0, file.lastIndexOf("."));
   const [title, ...credit] = stem.split(" - ");
-  return { title, photographer: credit.join(" - ").trim() || undefined };
+  const photographer = credit.join(" - ").trim();
+  return { title, photographer: photographer ? displayPhotographer(photographer) : undefined };
 }
 
 export const categories: Category[] = [

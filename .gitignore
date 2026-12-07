@@ -6,3 +6,4 @@ dist
 *.tsbuildinfo
 next-env.d.ts
 /public/photos/camera_backup/
+/public/photos/*[nN][oO]_*

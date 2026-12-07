@@ -60,6 +60,7 @@ const photographerAliases = new Map([
   ["maria jose benbow san martin", "Cote"],
   ["coraima", "Coraima"],
   ["coraima lagos", "Coraima"],
+  ["k'd sternkzvej", "Daniela"],
   ["luischep", "Luis"]
 ]);
 
@@ -68,6 +69,7 @@ function displayPhotographer(credit: string) {
     .replace(/\s*\(\d+\)$/, "")
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
+    .replace(/’/g, "'")
     .toLowerCase();
   return photographerAliases.get(key) ?? credit;
 }

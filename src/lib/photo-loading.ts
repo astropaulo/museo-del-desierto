@@ -39,7 +39,7 @@ export function createPhotoLoader(onReady: (src: string) => void) {
     };
 
     image.onload = () => {
-      if (typeof image.decode === "function") void image.decode().then(() => finish(true), () => finish(true));
+      if (typeof image.decode === "function") void image.decode().then(() => finish(true), () => finish(false));
       else finish(true);
     };
     image.onerror = () => finish(false);

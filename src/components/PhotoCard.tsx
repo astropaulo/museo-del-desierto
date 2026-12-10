@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { DecodedPhoto } from "@/components/DecodedPhoto";
 import type { Photo } from "@/data/gallery";
 import { categoryLabel } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ export function PhotoCard({ photo, onClick }: PhotoCardProps) {
       className="group w-full overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] text-left shadow-2xl transition hover:-translate-y-1 hover:border-sand/40"
     >
       <div className="relative aspect-[4/5] overflow-hidden">
-        <Image
+        <DecodedPhoto
           src={photo.galleryImage ?? photo.image}
           alt={photo.title}
           fill

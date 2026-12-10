@@ -1,9 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-import Image from "next/image";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { DecodedOriginal, DecodedPhoto } from "@/components/DecodedPhoto";
 import type { Photo } from "@/data/gallery";
 import { cn } from "@/lib/utils";
 
@@ -125,7 +124,7 @@ export function PhotoModal({ photo, photos, onClose, onSelect, onPrevious, onNex
               onTouchCancel={() => { touchStart.current = undefined; }}
               className="grid h-full w-full touch-pan-y touch-pinch-zoom grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center bg-black sm:px-16"
             >
-              <img
+              <DecodedOriginal
                 key={photo.id}
                 src={photo.image}
                 alt={photo.title}
@@ -190,7 +189,7 @@ export function PhotoModal({ photo, photos, onClose, onSelect, onPrevious, onNex
                         aria-label={item.title}
                         aria-current={active || undefined}
                       >
-                        <Image
+                        <DecodedPhoto
                           src={item.thumbnailImage ?? item.image}
                           alt=""
                           fill

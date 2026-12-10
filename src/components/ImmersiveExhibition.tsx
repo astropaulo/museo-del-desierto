@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import type { Photo } from "@/data/gallery";
+import { DecodedPhoto } from "@/components/DecodedPhoto";
 import { PhotoModal } from "@/components/PhotoModal";
 import { createPhotoLoader, mobileGallery } from "@/lib/photo-loading";
 import { publicAsset } from "@/lib/public-asset";
@@ -146,13 +147,13 @@ function IntroScreen({ cover, onCoverLoad, onEnter, restoreFocus }: {
 
   return (
     <div className={styles.cover}>
-      <Image
+      <DecodedPhoto
         src={cover}
         alt=""
         fill
         priority
         unoptimized
-        onLoad={onCoverLoad}
+        onDecoded={onCoverLoad}
         sizes="(max-aspect-ratio: 64/25) 256dvh, 100vw"
         className={styles.coverPhoto}
       />
@@ -205,7 +206,7 @@ function TransitionScreen({ photos, ready }: { photos: Photo[]; ready: ReadonlyS
               )}
             >
               {ready.has(gallerySource(photo)) && (
-                <Image src={gallerySource(photo)} alt="" fill unoptimized loading="eager" className="object-cover" />
+                <DecodedPhoto src={gallerySource(photo)} alt="" fill unoptimized loading="eager" className="object-cover" />
               )}
             </div>
           ))}
@@ -320,7 +321,7 @@ function ExhibitionWall({
                   className={styles.photoTile}
                 >
                   {ready.has(gallerySource(photo)) && (
-                    <Image src={gallerySource(photo)} alt={photo.title} fill unoptimized loading="eager" />
+                    <DecodedPhoto src={gallerySource(photo)} alt={photo.title} fill unoptimized loading="eager" />
                   )}
                 </button>
               ))}

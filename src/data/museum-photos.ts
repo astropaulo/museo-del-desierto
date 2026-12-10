@@ -5,10 +5,12 @@ import { imageSizeFromFile } from "image-size/fromFile";
 import { gallery, photoFilenameDetails, type Photo } from "@/data/gallery";
 import { getOrderedPhotoFiles } from "@/data/photo-files";
 import photoOrder from "@/data/photo-order.json";
+import photoTexts from "@/data/photo-texts.json";
 import { publicAsset } from "@/lib/public-asset";
 
 const directory = join(process.cwd(), "public", "photos");
 const catalogByImage = new Map(gallery.map((photo) => [photo.image, photo]));
+const textsByFile: Record<string, { title?: string; caption?: string }> = photoTexts;
 
 export async function getMuseumPhotos(): Promise<Photo[]> {
   const files = await readdir(directory, { withFileTypes: true });
@@ -19,6 +21,7 @@ export async function getMuseumPhotos(): Promise<Photo[]> {
       const image = publicAsset(`/photos/${encodeURIComponent(name)}`);
       const entry = catalogByImage.get(image);
       const { title, photographer } = photoFilenameDetails(name);
+      const text = textsByFile[name];
       const dimensions = await imageSizeFromFile(join(directory, name)).catch(() => undefined);
       let aspectRatio = entry?.aspectRatio;
 
@@ -30,7 +33,8 @@ export async function getMuseumPhotos(): Promise<Photo[]> {
       return {
         ...entry,
         id: entry?.id ?? `photo:${name}`,
-        title: entry?.title ?? title,
+        title: (text?.title ?? entry?.title) || title,
+        caption: text?.caption ?? entry?.caption,
         photographer: entry?.photographer ?? photographer ?? "ATOQ",
         image,
         aspectRatio,

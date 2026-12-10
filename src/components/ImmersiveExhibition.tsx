@@ -1,23 +1,58 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import type { Photo } from "@/data/gallery";
 import { PhotoModal } from "@/components/PhotoModal";
+import { createPhotoLoader, mobileGallery } from "@/lib/photo-loading";
 import { publicAsset } from "@/lib/public-asset";
 import { cn } from "@/lib/utils";
 import styles from "./ImmersiveExhibition.module.css";
 
 type Phase = "intro" | "transition" | "exhibition";
+type WallLayout = { width: number; gap: number; targetHeight: number; rows: Photo[][] };
+
+const gallerySource = (photo: Photo) => photo.galleryImage ?? photo.image;
 
 export function ImmersiveExhibition({ photos: exhibitionPhotos, cover }: { photos: Photo[]; cover: string }) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [modalPhoto, setModalPhoto] = useState<Photo | null>(null);
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  const [ready, setReady] = useState<ReadonlySet<string>>(() => new Set());
+  const [loader] = useState(() => createPhotoLoader((src) => setReady((previous) => new Set(previous).add(src))));
+  const [wallWidth, setWallWidth] = useState(0);
+  const wallMeasure = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const returnFocus = useRef(false);
+
+  const layout = useMemo((): WallLayout => {
+    const gap = wallWidth < 560 ? 8 : 12;
+    const targetHeight = wallWidth < 560 ? wallWidth / 1.55 : Math.min(340, wallWidth / 3.6);
+    const rows = wallWidth ? arrangeRows(exhibitionPhotos, wallWidth, gap, targetHeight) : [];
+    return { width: wallWidth, gap, targetHeight, rows };
+  }, [exhibitionPhotos, wallWidth]);
+
+  useEffect(() => loader.connect(), [loader]);
+
+  useEffect(() => {
+    const element = wallMeasure.current;
+    if (!element) return;
+    const measure = () => setWallWidth(element.clientWidth);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (phase === "exhibition") return;
+    const firstRows = coverLoaded || phase === "transition" ? layout.rows.slice(0, 2).flat() : [];
+    const transitionPhotos = phase === "transition" ? exhibitionPhotos.slice(0, 5) : [];
+    loader.setPlan({ visible: [...firstRows, ...transitionPhotos].map(gallerySource) });
+  }, [coverLoaded, exhibitionPhotos, layout.rows, loader, phase]);
 
   useEffect(() => {
     if (phase !== "transition") return;
@@ -33,6 +68,7 @@ export function ImmersiveExhibition({ photos: exhibitionPhotos, cover }: { photo
 
   return (
     <main className={cn("bg-night", styles.home)}>
+      <div ref={wallMeasure} className={cn(styles.wall, styles.wallMeasure)} aria-hidden="true" />
       <AnimatePresence initial={false} mode="wait">
         {phase === "intro" && (
           <motion.section
@@ -42,6 +78,7 @@ export function ImmersiveExhibition({ photos: exhibitionPhotos, cover }: { photo
           >
             <IntroScreen
               cover={cover}
+              onCoverLoad={() => setCoverLoaded(true)}
               onEnter={() => setPhase(reduceMotion ? "exhibition" : "transition")}
               restoreFocus={returnFocus.current}
             />
@@ -55,7 +92,7 @@ export function ImmersiveExhibition({ photos: exhibitionPhotos, cover }: { photo
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
           >
-            <TransitionScreen photos={exhibitionPhotos.slice(0, 5)} />
+            <TransitionScreen photos={exhibitionPhotos.slice(0, 5)} ready={ready} />
           </motion.section>
         )}
         {phase === "exhibition" && (
@@ -69,7 +106,9 @@ export function ImmersiveExhibition({ photos: exhibitionPhotos, cover }: { photo
             className={styles.exhibition}
           >
             <ExhibitionWall
-              photos={exhibitionPhotos}
+              layout={layout}
+              loader={loader}
+              ready={ready}
               onOpen={setModalPhoto}
               onExit={() => {
                 returnFocus.current = true;
@@ -91,7 +130,12 @@ export function ImmersiveExhibition({ photos: exhibitionPhotos, cover }: { photo
   );
 }
 
-function IntroScreen({ cover, onEnter, restoreFocus }: { cover: string; onEnter: () => void; restoreFocus: boolean }) {
+function IntroScreen({ cover, onCoverLoad, onEnter, restoreFocus }: {
+  cover: string;
+  onCoverLoad: () => void;
+  onEnter: () => void;
+  restoreFocus: boolean;
+}) {
   const enterButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -108,6 +152,7 @@ function IntroScreen({ cover, onEnter, restoreFocus }: { cover: string; onEnter:
         fill
         priority
         unoptimized
+        onLoad={onCoverLoad}
         sizes="(max-aspect-ratio: 64/25) 256dvh, 100vw"
         className={styles.coverPhoto}
       />
@@ -146,7 +191,7 @@ function IntroScreen({ cover, onEnter, restoreFocus }: { cover: string; onEnter:
   );
 }
 
-function TransitionScreen({ photos }: { photos: Photo[] }) {
+function TransitionScreen({ photos, ready }: { photos: Photo[]; ready: ReadonlySet<string> }) {
   return (
     <div className={cn(styles.transition, "relative flex items-center justify-center overflow-hidden bg-black text-salt")}>
       <div className="absolute inset-0 opacity-70" aria-hidden="true">
@@ -159,14 +204,9 @@ function TransitionScreen({ photos }: { photos: Photo[] }) {
                 index % 2 === 0 ? "h-[70%] w-[76vw] sm:w-[52vw]" : "mb-12 h-[47%] w-[52vw] sm:w-[34vw]"
               )}
             >
-              <Image
-                src={photo.galleryImage ?? photo.image}
-                alt=""
-                fill
-                unoptimized={Boolean(photo.galleryImage)}
-                sizes="(min-width: 640px) 52vw, 76vw"
-                className="object-cover"
-              />
+              {ready.has(gallerySource(photo)) && (
+                <Image src={gallerySource(photo)} alt="" fill unoptimized loading="eager" className="object-cover" />
+              )}
             </div>
           ))}
         </div>
@@ -181,32 +221,69 @@ function TransitionScreen({ photos }: { photos: Photo[] }) {
 }
 
 function ExhibitionWall({
-  photos,
+  layout,
+  loader,
+  ready,
   onOpen,
   onExit
 }: {
-  photos: Photo[];
+  layout: WallLayout;
+  loader: ReturnType<typeof createPhotoLoader>;
+  ready: ReadonlySet<string>;
   onOpen: (photo: Photo) => void;
   onExit: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const wall = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const { width, gap, targetHeight, rows } = layout;
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    const element = wall.current;
-    if (!element) return;
-    const measure = () => setWidth(element.clientWidth);
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    measure();
-    return () => observer.disconnect();
   }, []);
 
-  const gap = width < 560 ? 8 : 12;
-  const targetHeight = width < 560 ? width / 1.55 : Math.min(340, width / 3.6);
-  const rows = width ? arrangeRows(photos, width, gap, targetHeight) : [];
+  useEffect(() => {
+    if (!wall.current || !rows.length) return;
+    const elements = Array.from(wall.current.children);
+    const indices = new Map(elements.map((element, index) => [element, index]));
+    const visible = new Set<number>();
+    const upcoming = new Set<number>();
+    const lookahead = window.matchMedia(mobileGallery).matches ? 1000 : 2000;
+    let frame = 0;
+
+    const refresh = () => {
+      const nearby = [...upcoming].sort((a, b) => a - b);
+      const lastNearby = nearby.at(-1);
+      loader.setPlan({
+        visible: [...visible].sort((a, b) => a - b).flatMap((index) => rows[index].map(gallerySource)),
+        upcoming: nearby.flatMap((index) => rows[index].map(gallerySource)),
+        background: lastNearby === undefined ? [] : rows.slice(lastNearby + 1, lastNearby + 3).flat().map(gallerySource)
+      });
+    };
+
+    const observe = (selected: Set<number>, bottom: number) => new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const index = indices.get(entry.target);
+        if (index === undefined) continue;
+        if (entry.isIntersecting) selected.add(index);
+        else selected.delete(index);
+      }
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(refresh);
+    }, { rootMargin: `0px 0px ${bottom}px 0px` });
+
+    const viewport = observe(visible, 0);
+    const ahead = observe(upcoming, lookahead);
+    for (const element of elements) {
+      viewport.observe(element);
+      ahead.observe(element);
+    }
+
+    return () => {
+      viewport.disconnect();
+      ahead.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
+  }, [loader, rows]);
 
   return (
     <>
@@ -222,7 +299,7 @@ function ExhibitionWall({
         </button>
       </header>
       <div ref={wall} className={styles.wall} style={{ gap }}>
-        {rows.map((row, rowIndex) => {
+        {rows.map((row) => {
           const ratios = row.map((photo) => photo.aspectRatio ?? 4 / 3);
           const totalRatio = ratios.reduce((total, ratio) => total + ratio, 0);
           const availableWidth = width - gap * (row.length - 1);
@@ -234,21 +311,17 @@ function ExhibitionWall({
               className={styles.photoRow}
               style={{ gap, height, gridTemplateColumns: ratios.map((ratio) => `${ratio}fr`).join(" ") }}
             >
-              {row.map((photo, index) => (
+              {row.map((photo) => (
                 <button
                   key={photo.id}
                   type="button"
+                  aria-label={photo.title}
                   onClick={() => onOpen(photo)}
                   className={styles.photoTile}
                 >
-                  <Image
-                    src={photo.galleryImage ?? photo.image}
-                    alt={photo.title}
-                    fill
-                    unoptimized={Boolean(photo.galleryImage)}
-                    loading={rowIndex < 2 ? "eager" : "lazy"}
-                    sizes={`${Math.ceil(availableWidth * ratios[index] / totalRatio)}px`}
-                  />
+                  {ready.has(gallerySource(photo)) && (
+                    <Image src={gallerySource(photo)} alt={photo.title} fill unoptimized loading="eager" />
+                  )}
                 </button>
               ))}
             </div>

@@ -6,11 +6,19 @@ import { gallery, photoFilenameDetails, type Photo } from "@/data/gallery";
 import { getOrderedPhotoFiles } from "@/data/photo-files";
 import photoOrder from "@/data/photo-order.json";
 import photoTexts from "@/data/photo-texts.json";
+import { photoVariantPath, type PhotoVariant } from "@/data/photo-variants";
 import { publicAsset } from "@/lib/public-asset";
 
-const directory = join(process.cwd(), "public", "photos");
+const publicDirectory = join(process.cwd(), "public");
+const directory = join(publicDirectory, "photos");
 const catalogByImage = new Map(gallery.map((photo) => [photo.image, photo]));
 const textsByFile: Record<string, { title?: string; caption?: string }> = photoTexts;
+
+function optimizedPhoto(file: string, variant: PhotoVariant) {
+  if (existsSync(join(publicDirectory, photoVariantPath(file, variant)))) {
+    return publicAsset(`/${photoVariantPath(encodeURIComponent(file), variant)}`);
+  }
+}
 
 export async function getMuseumPhotos(): Promise<Photo[]> {
   const files = await readdir(directory, { withFileTypes: true });
@@ -37,6 +45,8 @@ export async function getMuseumPhotos(): Promise<Photo[]> {
         caption: text?.caption ?? entry?.caption,
         photographer: entry?.photographer ?? photographer ?? "ATOQ",
         image,
+        galleryImage: optimizedPhoto(name, "gallery"),
+        thumbnailImage: optimizedPhoto(name, "thumbnail"),
         aspectRatio,
         featured: entry?.featured ?? true
       };
@@ -45,5 +55,6 @@ export async function getMuseumPhotos(): Promise<Photo[]> {
 }
 
 export function museumCover(file: string, placeholder: string) {
-  return publicAsset(existsSync(join(directory, file)) ? `/photos/${file}` : `/placeholders/${placeholder}`);
+  if (!existsSync(join(directory, file))) return publicAsset(`/placeholders/${placeholder}`);
+  return optimizedPhoto(file, "gallery") ?? publicAsset(`/photos/${encodeURIComponent(file)}`);
 }

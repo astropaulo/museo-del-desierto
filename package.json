@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "optimize:photos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/optimize-photos.mjs",
+    "predev": "npm run optimize:photos",
     "dev": "next dev",
+    "prebuild": "npm run optimize:photos",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -24,6 +27,7 @@
     "eslint": "^8.57.1",
     "eslint-config-next": "^14.2.23",
     "postcss": "^8.4.49",
+    "sharp": "0.35.6",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2"
   }

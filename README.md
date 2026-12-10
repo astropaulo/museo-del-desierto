@@ -26,6 +26,12 @@ npm run build
 
 Guarda las fotografías del museo directamente en `public/photos/` y añade sus nombres a `src/data/photo-order.json` en el orden deseado. Para retirar una foto de la exposición, elimina su nombre de la lista. Los nombres con `no_` quedan fuera de la exposición y los archivos que comienzan por `file` se reservan para los logotipos.
 
+## Optimización de las fotografías
+
+Ejecuta `npm run optimize:photos` con Node.js 22.18 o posterior después de añadir o sustituir fotos. `npm run dev` y `npm run build` también generan las variantes automáticamente.
+
+El script escribe en `public/photo-variants/` las miniaturas WebP de hasta 400 px (calidad 85) y las imágenes de la galería de hasta 1920 px (calidad 95). Los límites se aplican al lado más largo. La conversión corrige la orientación EXIF y conserva los perfiles ICC cuando son compatibles con WebP. El visor usa los originales de `public/photos/`, incluso en pantalla completa. Las variantes son archivos generados y GitHub Pages las crea durante el build.
+
 ## Cómo agregar una foto o editar su leyenda
 
 Para indicar una categoría, una leyenda o un título, busca el nombre del archivo en `src/data/gallery.ts` o agrega una entrada al grupo correspondiente.

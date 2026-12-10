@@ -17,6 +17,8 @@ export type Photo = {
   species?: string;
   tags?: string[];
   image: string;
+  galleryImage?: string;
+  thumbnailImage?: string;
   aspectRatio?: number;
   featured: boolean;
 };

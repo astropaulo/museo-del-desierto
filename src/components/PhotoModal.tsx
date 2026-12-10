@@ -190,7 +190,14 @@ export function PhotoModal({ photo, photos, onClose, onSelect, onPrevious, onNex
                         aria-label={item.title}
                         aria-current={active || undefined}
                       >
-                        <Image src={item.image} alt="" fill sizes="(min-width: 640px) 96px, 64px" className="object-cover" />
+                        <Image
+                          src={item.thumbnailImage ?? item.image}
+                          alt=""
+                          fill
+                          unoptimized={Boolean(item.thumbnailImage)}
+                          sizes="(min-width: 640px) 96px, 64px"
+                          className="object-cover"
+                        />
                       </button>
                     );
                   })}

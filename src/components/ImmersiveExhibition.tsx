@@ -107,6 +107,7 @@ function IntroScreen({ cover, onEnter, restoreFocus }: { cover: string; onEnter:
         alt=""
         fill
         priority
+        unoptimized
         sizes="(max-aspect-ratio: 64/25) 256dvh, 100vw"
         className={styles.coverPhoto}
       />
@@ -158,7 +159,14 @@ function TransitionScreen({ photos }: { photos: Photo[] }) {
                 index % 2 === 0 ? "h-[70%] w-[76vw] sm:w-[52vw]" : "mb-12 h-[47%] w-[52vw] sm:w-[34vw]"
               )}
             >
-              <Image src={photo.image} alt="" fill sizes="(min-width: 640px) 52vw, 76vw" className="object-cover" />
+              <Image
+                src={photo.galleryImage ?? photo.image}
+                alt=""
+                fill
+                unoptimized={Boolean(photo.galleryImage)}
+                sizes="(min-width: 640px) 52vw, 76vw"
+                className="object-cover"
+              />
             </div>
           ))}
         </div>
@@ -234,9 +242,10 @@ function ExhibitionWall({
                   className={styles.photoTile}
                 >
                   <Image
-                    src={photo.image}
+                    src={photo.galleryImage ?? photo.image}
                     alt={photo.title}
                     fill
+                    unoptimized={Boolean(photo.galleryImage)}
                     loading={rowIndex < 2 ? "eager" : "lazy"}
                     sizes={`${Math.ceil(availableWidth * ratios[index] / totalRatio)}px`}
                   />

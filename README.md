@@ -24,7 +24,7 @@ npm run build
 
 ## Dónde poner las fotos
 
-Guarda las fotografías del museo directamente en `public/photos/`. Los nombres con `no_` quedan fuera de la exposición y los archivos que comienzan por `file` se reservan para los logotipos. Para cambiar el orden, reordena los nombres en `src/data/photo-order.json`. Las fotos de la carpeta ausentes de la lista aparecen al final. Para retirar una foto de la exposición, añade el prefijo `no_` a su nombre o retira el archivo de la carpeta.
+Guarda las fotografías del museo directamente en `public/photos/` y añade sus nombres a `src/data/photo-order.json` en el orden deseado. Para retirar una foto de la exposición, elimina su nombre de la lista. Los nombres con `no_` quedan fuera de la exposición y los archivos que comienzan por `file` se reservan para los logotipos.
 
 ## Cómo agregar una foto o editar su leyenda
 
